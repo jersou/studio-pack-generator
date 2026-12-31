@@ -42,11 +42,11 @@ export async function convertImageOfFolder(
   }
 }
 
-async function convertImageFile(inputPath: string, outputPath: string) {
-  console.log(bgBlue(`Convert file ${inputPath} → ${outputPath}`));
-  const convertCommand = await getConvertCommand();
-  const cmd = [
-    ...convertCommand,
+export function getConvertImageArgs(
+  inputPath: string,
+  outputPath: string,
+): string[] {
+  return [
     inputPath,
     "-resize",
     "320x240",
@@ -55,8 +55,17 @@ async function convertImageFile(inputPath: string, outputPath: string) {
     "-gravity",
     "center",
     "-extent",
-    "300x220",
+    "320x240",
     outputPath,
+  ];
+}
+
+async function convertImageFile(inputPath: string, outputPath: string) {
+  console.log(bgBlue(`Convert file ${inputPath} → ${outputPath}`));
+  const convertCommand = await getConvertCommand();
+  const cmd = [
+    ...convertCommand,
+    ...getConvertImageArgs(inputPath, outputPath),
   ];
   console.log(bgBlue('"' + cmd.join('" "') + '"'));
   const result = $`${cmd}`.noThrow().stdout("null").stderr("null");
